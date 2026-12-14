@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cheeze. — тесты ядра</title>
+  <style>
+    :root {
+      --ink: #16150f;
+      --muted: #7b786f;
+      --line: #e8e5de;
+      --ok: #2c7a55;
+      --bad: #b0503c;
+      --bg: #efede7;
+      font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(16px, 4vw, 48px);
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: clamp(20px, 4vw, 40px);
+      box-shadow: 0 30px 70px -40px rgba(22, 21, 15, .4);
+    }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -.04em; font-weight: 800; }
+    .sub { margin: 6px 0 24px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .summary {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px; border: 1px solid var(--line);
+      border-radius: 16px; background: #faf9f5; margin-bottom: 20px;
+      font-size: 13px; font-weight: 600;
+    }
+    .summary strong { font-size: 22px; letter-spacing: -.03em; }
+    .summary.is-ok strong { color: var(--ok); }
+    .summary.is-bad strong { color: var(--bad); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td { padding: 11px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    td:last-child { text-align: right; white-space: nowrap; }
+    .tag {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: .04em;
+    }
+    .tag.ok { color: var(--ok); background: #eaf4ee; border: 1px solid #cfe5d8; }
+    .tag.bad { color: var(--bad); background: #fbeeea; border: 1px solid #f0d3ca; }
+    .info { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; overflow-wrap: anywhere; }
+    .foot { margin-top: 22px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    a { color: var(--ink); font-weight: 600; }
+    code { font-size: 11.5px; background: #faf9f5; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>cheeze. — тесты ядра</h1>
+    <p class="sub">Проверяют только <code>core/</code>: правила, сессию задач Lichess, рейтинг, колесо, адаптивный подбор и прогресс. Интерфейс здесь не участвует — ядро переносимо.</p>
+
+    <div class="summary" id="summary"><strong>…</strong><span>выполняется</span></div>
+    <table>
+      <tbody id="results"></tbody>
+    </table>
+
+    <div class="foot">
+      <span>Откройте файл в браузере — тесты запускаются сами.</span>
+      <a href="../index.html">← вернуться в приложение</a>
+    </div>
+  </main>
+
+  <script src="../js/core/rules.js"></script>
+  <script src="../js/core/themes.js"></script>
+  <script src="../js/core/rating-system.js"></script>
+  <script src="../js/core/game-session.js"></script>
+  <script src="../js/core/puzzle-repository.js"></script>
+  <script src="../js/core/progress.js"></script>
+  <script src="../js/core/achievements.js"></script>
+  <script src="../js/core/adaptive-engine.js"></script>
+  <script src="../js/core/puzzle-selector.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var C = window.CheezeCore;
+      var rules = C.rules;
+      var themes = C.themes;
+      var Rating = C.rating;
+      var GameSession = C.gameSession;
+      var Puzzles = C.puzzles;
+      var progressModel = C.progress;
+      var achievements = C.achievements;
+      var adaptive = C.adaptive;
+      var selector = C.selector;
+
+      var tests = [];
+      var pending = [];
+
+      var resultSeq = 0;
+
+      function pushResult(name, result) {
+        var ok = result === true;
+        var info = ok ? '' : (result && result.message ? result.message : String(result));
+        tests.push({ name: name, ok: ok, info: info, order: ++resultSeq });
+      }
+
+      function check(name, fn) {
+        try {
+          var result = fn();
+          if (result && typeof result.then === 'function') {
+            pending.push(result.then(
+              function (r) { pushResult(name, r); },
+              function (err) { pushResult(name, err && err.message ? err.message : err); }
+            ));
+          } else {
+            pushResult(name, result);
+          }
+        } catch (err) {
+          pushResult(name, err && err.message ? err.message : err);
+        }
+      }
+      function expect(cond, message) { return cond ? true : message; }
+
+      /* Реальные строки из открытой базы Lichess (CC0) — формат и последовательности ходов. */
+      var REAL_ROWS = [
+        '00008,r6k/pp2r2p/4Rp1Q/3p4/8/1N1P2R1/PqP2bPP/7K b - - 0 24,f2g3 e6e7 b2b1 b3c1 b1c1 h6c1,1866,76,95,10675,crushing hangingPiece long middlegame,https://lichess.org/game/787zsVup/black#48,,',
+        '0000D,5rk1/1p3ppp/pq3b2/8/8/1P1Q1N2/P4PPP/3R2K1 w - - 2 27,d3d6 f8d8 d6d8 f6d8,1460,75,96,37953,advantage endgame short,https://lichess.org/game/F8M8OS71#53,,',
+        '0000H,r4rk1/pp3ppp/8/2bqp2b/3N4/P2Bn2P/1PPN1P2/R1BQ1RK1 w - - 1 15,d1h5 d5g2,916,78,100,127,mate mateIn1 middlegame oneMove,https://lichess.org/game/EwHRkfas#29,French_Defense French_Defense_Tarrasch_Variation,'
+      ];
+      var real = REAL_ROWS.map(Puzzles.parseCsvLine);
+
+      function solveSession(session) {
+        var guard = 0;
+        while (session.status === 'playing' && guard++ < 30) {
+          var exp = session.expected();
+          if (!exp) {
+            var rr = session.applyReply();
+            if (!rr) break;
+            if (rr.solved) break;
+            continue;
+          }
+          var legal = session.legalMoves();
+          var mv = GameSession.findMoveByUci(session.state, exp.uci, legal);
+          if (!mv) return 'ход ' + exp.uci + ' не найден среди легальных';
+          var res = session.attempt(mv);
+          if (!res.correct) return 'верный ход отклонён: ' + exp.uci;
+          if (res.solved) break;
+          var after = session.applyReply();
+          if (!after || !after.correct) return 'ответ соперника не применился';
+          if (after.solved) break;
+        }
+        return session.status === 'solved' ? true : 'сессия не решена';
+      }
+
+      var start = rules.parseFen(rules.START_FEN);
+
+      check('Старт: perft(1) = 20, perft(2) = 400, perft(3) = 8 902', function () {
+        var a = rules.perft(start, 1), b = rules.perft(start, 2), c = rules.perft(start, 3);
+        return expect(a === 20 && b === 400 && c === 8902, 'получено ' + a + '/' + b + '/' + c);
+      });
+
+      check('Kiwipete: perft(3) = 97 862 (рокировки, связки, шах)', function () {
+        var pos = rules.parseFen('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1');
+        var n = rules.perft(pos, 3);
+        return expect(n === 97862, 'получено ' + n);
+      });
+
+      check('Рокировка, взятие на проходе и превращение работают', function () {
+        var c = rules.parseFen('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');
+        var cm = rules.legalMoves(c).find(function (m) { return m.castle === 'K'; });
+        var cn = rules.applyMove(c, cm);
+        var e = rules.parseFen('8/8/8/3pP3/8/8/8/4K2k w - d6 0 1');
+        var em = rules.legalMoves(e).find(function (m) { return m.ep; });
+        var en = rules.applyMove(e, em);
+        var p = rules.parseFen('8/P7/8/8/8/8/7k/4K3 w - - 0 1');
+        var pm = rules.legalMoves(p).find(function (m) { return rules.nameOf(8, m.to) === 'a8' && m.promo === 'Q'; });
+        var pn = rules.applyMove(p, pm);
+        return expect(
+          cn.board[62] === 'K' && cn.board[61] === 'R' && en.board[27] === null && en.board[19] === 'P' && pn.board[0] === 'Q',
+          'после ходов: ' + [cn.board[62], cn.board[61], en.board[27], en.board[19], pn.board[0]].join(',')
+        );
+      });
+
+      check('Мат и пат распознаются', function () {
+        var mate = rules.parseFen('7k/5K2/6Q1/8/8/8/8/8 w - - 0 1');
+        var qg7 = rules.legalMoves(mate).find(function (m) {
+          return rules.nameOf(8, m.from) === 'g6' && rules.nameOf(8, m.to) === 'g7';
+        });
+        var ms = rules.status(rules.applyMove(mate, qg7));
+        var stale = rules.status(rules.parseFen('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'));
+        return expect(
+          ms.over && ms.reason === 'checkmate' && stale.over && stale.reason === 'stalemate',
+          'мат=' + ms.reason + ', пат=' + stale.reason
+        );
+      });
+
+      check('Lichess CSV: заголовок пропускается, строка разбирается в задачу', function () {
+        var header = Puzzles.parseCsvLine('PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags,DailyDate');
+        var p = real[2];
+        return expect(
+          header === null && p && p.id === '0000H' && p.rating === 916 && p.moves.length === 2 &&
+            p.moves[0] === 'd1h5' && p.themes.indexOf('mateIn1') !== -1 && p.plays === 127,
+          'id=' + (p && p.id) + ', ходов=' + (p && p.moves && p.moves.length) + ', рейтинг=' + (p && p.rating)
+        );
+      });
+
+      check('Lichess: цвет в FEN — соперник, Moves[0] — его ход, решающий играет нечётные ходы', function () {
+        var s = GameSession.createSession(real[2]);
+        var setup = s.startState.turn === 'w' && s.solverColor === 'b' && s.setup.uci === 'd1h5' &&
+          s.state.turn === 'b' && s.expected().uci === 'd5g2' && s.orientation === 'b';
+        var s2 = GameSession.createSession(real[0]);
+        var setup2 = s2.setup.uci === 'f2g3' && s2.solverColor === 'w' && s2.expected().uci === 'e6e7';
+        return expect(setup && setup2, '0000H: ' + s.setup.uci + '/' + s.solverColor + '/' + s.expected().uci + '; 00008: ' + s2.setup.uci + '/' + s2.solverColor);
+      });
+
+      check('GameSession: все реальные задачи решаются по линии, соперник отвечает сам', function () {
+        var results = real.map(function (p) {
+          var s = GameSession.createSession(p);
+          var r = solveSession(s);
+          return p.id + ':' + (r === true ? 'ok' : r);
+        });
+        return expect(results.every(function (x) { return /:ok$/.test(x); }), results.join(' | '));
+      });
+
+      check('GameSession: неверный ход отклоняется, состояние не меняется, виден правильный ход', function () {
+        var s = GameSession.createSession(real[2]);
+        var before = s.state.board.join('');
+        var wrong = s.legalMoves().find(function (m) { return GameSession.moveToUci(8, m) !== 'd5g2' && !m.promo; });
+        var res = s.attempt(wrong);
+        return expect(
+          res.correct === false && res.expected.uci === 'd5g2' && s.state.board.join('') === before &&
+            s.status === 'playing' && res.attempted && !!res.attempted.san && res.expected.san === 'Qg2#',
+          'получено: correct=' + res.correct + ', ожидалось ' + (res.expected && res.expected.san) + ', ваш ход ' + (res.attempted && res.attempted.san)
+        );
+      });
+
+      check('GameSession: проверка легальности отсекает битую линию и не-8×8', function () {
+        var bad = Puzzles.normalizePuzzle({ id: 'bad', fen: real[2].fen, moves: 'd1h5 d5g9', rating: 916, themes: '' });
+        var bad2 = Puzzles.normalizePuzzle({ id: 'bad2', fen: real[2].fen, moves: 'd1h5 e5e6', rating: 916, themes: '' });
+        var mini = Puzzles.normalizePuzzle({ id: 'mini', fen: '3p/4/4/Q3 w - - 0 1', moves: 'a1d1 d4d1', rating: 500, themes: '' });
+        return expect(
+          Puzzles.validatePuzzle(real[2]) === true && Puzzles.validatePuzzle(bad) === false &&
+            Puzzles.validatePuzzle(bad2) === false && Puzzles.validatePuzzle(mini) === false,
+          'реальная=' + Puzzles.validatePuzzle(real[2]) + ', битые=' + Puzzles.validatePuzzle(bad) + '/' + Puzzles.validatePuzzle(bad2)
+        );
+      });
+
+      check('Рейтинг: материалы идут каждые 250, всего 9, Diamond с 2000 навсегда', function () {
+        var ids = Rating.MATERIALS.map(function (m) { return m.id; });
+        var expected = ['graphite', 'iron', 'steel', 'aluminum', 'titanium', 'silver', 'gold', 'platinum', 'diamond'];
+        var checks = [
+          [0, 'graphite'], [249, 'graphite'], [250, 'iron'], [499, 'iron'], [500, 'steel'], [749, 'steel'],
+          [750, 'aluminum'], [999, 'aluminum'], [1000, 'titanium'], [1249, 'titanium'], [1250, 'silver'],
+          [1499, 'silver'], [1500, 'gold'], [1749, 'gold'], [1750, 'platinum'], [1999, 'platinum'],
+          [2000, 'diamond'], [2250, 'diamond'], [3000, 'diamond']
+        ];
+        var bad = checks.filter(function (c) { return Rating.materialFor(c[0]).id !== c[1]; });
+        var ranges = Rating.MATERIALS.map(function (m) { return m.range; }).join(' | ');
+        return expect(ids.join() === expected.join() && bad.length === 0 &&
+          Rating.nextMaterial(249).id === 'iron' && Rating.nextMaterial(2000) === null &&
+          Rating.ratingToNextMaterial(100) === 150 && Rating.ratingToNextMaterial(2000) === 0, 'ошибки: ' + JSON.stringify(bad) + ' · ' + ranges);
+      });
+
+      check('Колесо: восемь этапов показывают реальный процент диапазона', function () {
+        var cases = [[0, 0], [1, 1], [31, 1], [32, 2], [63, 3], [125, 4], [187, 6], [188, 7], [218, 7], [219, 8], [249, 8], [250, 0], [262, 1], [500, 0]];
+        var bad = cases.filter(function (c) { return Rating.activeStages(c[0]) !== c[1]; });
+        return expect(bad.length === 0 && Rating.percentInLevel(125) === 50, 'отклонения: ' + JSON.stringify(bad));
+      });
+
+      check('RatingSystem: верный ответ повышает рейтинг, ошибка снижает, шкала 0…3000', function () {
+        var win = Rating.updateRating(900, 900, true, false);
+        var loss = Rating.updateRating(900, 900, false, false);
+        var calWin = Rating.updateRating(0, 916, true, true);
+        var floor = Rating.updateRating(0, 900, false, false);
+        var ceil = Rating.updateRating(3000, 400, true, false);
+        return expect(
+          win.delta > 0 && loss.delta < 0 && win.rating > 900 && loss.rating < 900 &&
+            calWin.rating === 56 && floor.rating === 0 && ceil.rating === 3000 &&
+            Math.abs(Rating.expectedScore(900, 900) - 0.5) < 1e-9,
+          'победа=' + win.delta + ', ошибка=' + loss.delta + ', калибровка=' + calWin.rating + ', пол=' + floor.rating + ', потолок=' + ceil.rating
+        );
+      });
+
+      check('RatingSystem: diff показывает этапы, смену материала и открытие Diamond', function () {
+        var a = Rating.diff(100, 130);
+        var b = Rating.diff(240, 262);
+        var c = Rating.diff(1980, 2010);
+        var d = Rating.diff(2000, 2260);
+        return expect(
+          a.stagesActivated.join() === '4' && a.materialChanged === false &&
+            b.materialChanged === true && b.materialAfter.id === 'iron' && b.levelsCompleted === 1 &&
+            c.diamondUnlocked === true && c.materialAfter.id === 'diamond' &&
+            d.diamondUnlocked === false && d.materialChanged === false && d.levelsCompleted === 1,
+          'a=' + JSON.stringify(a.stagesActivated) + ', b=' + b.materialAfter.id + ', c=' + c.diamondUnlocked + ', d=' + d.levelsCompleted
+        );
+      });
+
+      check('Прогресс: значения по умолчанию и точность', function () {
+        var p = progressModel.defaults();
+        return expect(
+          p.version === 4 && p.rating === 0 && p.skill === 900 && p.calibration.done === false &&
+            p.calibration.total === 8 && p.settings.effects === true && p.settings.haptics === true &&
+            progressModel.accuracy(p) === 0,
+          'rating=' + p.rating + ', skill=' + p.skill + ', total=' + p.calibration.total
+        );
+      });
+
+      check('Прогресс: старое сохранение v3 мигрирует, сохраняя настройки и достижения', function () {
+        var p = progressModel.normalize({
+          version: 3, rating: 800, xp: 120, streak: 5, completed: { a: true },
+          settings: { sound: false, animations: false, effects: false, haptics: false },
+          achievements: { spark: 2, flow: 1 }
+        });
+        return expect(
+          p.version === 4 && p.rating === 0 && p.skill === 900 && p.calibration.done === false &&
+            p.settings.sound === false && p.settings.animations === false && p.settings.effects === false &&
+            p.settings.haptics === false && p.achievements.spark === 2 && p.solved === 0,
+          'version=' + p.version + ', rating=' + p.rating + ', spark=' + p.achievements.spark
+        );
+      });
+
+      check('Прогресс: сброс сохраняет настройки, clone не мутирует исходник', function () {
+        var p = progressModel.defaults();
+        p = progressModel.setSetting(p, 'haptics', false);
+        p = progressModel.recordMilestone(p, 'spark');
+        p.answerStreak = 4;
+        var copy = progressModel.clone(p);
+        copy.answerStreak = 10;
+        copy.achievements.spark = 99;
+        var reset = progressModel.reset(p);
+        return expect(
+          p.answerStreak === 4 && p.achievements.spark === 1 && reset.answerStreak === 0 &&
+            reset.achievements.spark === undefined && reset.settings.haptics === false && reset.rating === 0,
+          'исходная серия=' + p.answerStreak + ', после сброса=' + reset.answerStreak + ', haptics=' + reset.settings.haptics
+        );
+      });
+
+      check('Достижения за серии: 3, 5, 10, 20 и каждые 20 дальше', function () {
+        var at3 = achievements.forStreak(3).map(function (a) { return a.id; }).join(',');
+        var at5 = achievements.forStreak(5).map(function (a) { return a.id; }).join(',');
+        var at10 = achievements.forStreak(10).map(function (a) { return a.id; }).join(',');
+        var at20 = achievements.forStreak(20).map(function (a) { return a.id; }).join(',');
+        var at40 = achievements.forStreak(40).map(function (a) { return a.id; }).join(',');
+        var at4 = achievements.forStreak(4).length;
+        return expect(at3 === 'spark' && at5 === 'flow' && at10 === 'knight' && at20 === 'crown' && at40 === 'crown' && at4 === 0,
+          [at3, at5, at10, at20, at40, 'at4=' + at4].join(' | '));
+      });
+
+      check('AdaptiveEngine: калибровка из 8 задач, рейтинг и сила растут от верных ответов', function () {
+        var p = progressModel.defaults();
+        var sample = Puzzles.normalizePuzzle({ id: 'cal-puzzle', fen: real[2].fen, moves: real[2].moves, rating: 916, themes: real[2].themes });
+        var last = null;
+        for (var i = 0; i < 8; i++) {
+          last = adaptive.applyResult(p, sample, true, { rated: true });
+          p = last.progress;
+          if (i < 7 && (last.calibration.justFinished || p.rating <= 0)) return 'калибровка завершилась раньше: шаг ' + (i + 1);
+        }
+        return expect(
+          last.calibration.justFinished === true && p.calibration.done === true && p.calibration.step === 8 &&
+            p.rating > 250 && p.rating < 1000 && p.skill > 900 && p.answerStreak === 8 &&
+            p.solved === 8 && p.attempts === 8 && p.history.length === 8 && p.solvedIds['cal-puzzle'] === 1 &&
+            Object.keys(p.themes).length > 0,
+          'рейтинг=' + p.rating + ', сила=' + Math.round(p.skill) + ', калибровка=' + p.calibration.done
+        );
+      });
+
+      check('AdaptiveEngine: после калибровки диапазон задач следует за рейтингом', function () {
+        var p = progressModel.normalize({ version: 4, rating: 620, skill: 900, calibration: { done: true, step: 8, total: 8 } });
+        var r = adaptive.targetRange(p);
+        var cal = adaptive.targetRange(progressModel.defaults());
+        return expect(
+          r.calibrating === false && r.target === 800 && r.min === 590 && r.max === 1010 &&
+            cal.calibrating === true && cal.target === 900 && cal.min === 640 && cal.max === 1160,
+          'после=' + JSON.stringify(r) + ', калибровка=' + JSON.stringify(cal)
+        );
+      });
+
+      check('AdaptiveEngine: ошибка снижает рейтинг, сбрасывает серию и не обнуляет прогресс', function () {
+        var p = progressModel.defaults();
+        p.rating = 900; p.skill = 900; p.calibration = { done: true, step: 8, total: 8 };
+        p.answerStreak = 4; p.bestAnswerStreak = 4;
+        var puzzle = Puzzles.normalizePuzzle({ id: 'wrong-puzzle', fen: real[1].fen, moves: real[1].moves, rating: 900, themes: real[1].themes });
+        var res = adaptive.applyResult(p, puzzle, false, { rated: true, chosen: 'Re8' });
+        var q = res.progress;
+        return expect(
+          res.rating.delta < 0 && q.rating < 900 && q.rating > 800 && q.answerStreak === 0 &&
+            q.bestAnswerStreak === 4 && q.mistakes === 1 && q.attempts === 1 && q.solved === 0 &&
+            q.seen['wrong-puzzle'] === 1 && q.solvedIds['wrong-puzzle'] === undefined &&
+            q.themes.endgame && q.themes.endgame.mistakes === 1 && q.history[0].chosen === 'Re8' && q.history[0].correct === false,
+          'дельта=' + res.rating.delta + ', рейтинг=' + q.rating + ', серия=' + q.answerStreak + ', темы=' + JSON.stringify(q.themes)
+        );
+      });
+
+      check('AdaptiveEngine: тренировка не меняет рейтинг, но учитывает статистику и темы', function () {
+        var p = progressModel.defaults();
+        p.rating = 340; p.calibration = { done: true, step: 8, total: 8 };
+        var puzzle = Puzzles.normalizePuzzle({ id: 'train-puzzle', fen: real[0].fen, moves: real[0].moves, rating: 1500, themes: real[0].themes });
+        var res = adaptive.applyResult(p, puzzle, true, { rated: false, mode: 'training' });
+        var q = res.progress;
+        return expect(
+          res.rating.delta === 0 && q.rating === 340 && q.skill === p.skill && q.solved === 1 &&
+            q.history[0].mode === 'training' && q.themes.hangingPiece && q.themes.hangingPiece.correct === 1 &&
+            res.ratingEvents.stagesActivated.length === 0,
+          'рейтинг=' + q.rating + ', solved=' + q.solved + ', темы=' + JSON.stringify(q.themes)
+        );
+      });
+
+      check('AdaptiveEngine: слабые темы растут в весе, сильные — в профиле', function () {
+        var p = progressModel.defaults();
+        p.themes = {
+          fork: { attempts: 4, correct: 1, mistakes: 3 },
+          pin: { attempts: 6, correct: 6, mistakes: 0 },
+          mateIn1: { attempts: 2, correct: 1, mistakes: 1 }
+        };
+        var weights = adaptive.themeWeights(p);
+        var weak = adaptive.weakThemes(p, 2);
+        var strong = adaptive.strongThemes(p, 2);
+        return expect(
+          weights.fork > weights.mateIn1 && weights.mateIn1 > weights.pin &&
+            weak[0].theme === 'fork' && strong[0].theme === 'pin' && strong[0].accuracy === 100 && adaptive.weakThemes(p, 2)[0].label === 'Вилка',
+          'веса=' + JSON.stringify(weights) + ', слабые=' + weak.map(function (x) { return x.theme; }).join(',')
+        );
+      });
+
+      check('PuzzleSelector: стартовые веса 40/30/20/10 нормализуются', function () {
+        var w = selector.normalizeWeights();
+        var custom = selector.normalizeWeights({ difficulty: 2, weakness: 1, variety: 1, novelty: 0 });
+        return expect(
+          Math.abs(w.difficulty - 0.4) < 1e-9 && Math.abs(w.weakness - 0.3) < 1e-9 &&
+            Math.abs(w.variety - 0.2) < 1e-9 && Math.abs(w.novelty - 0.1) < 1e-9 &&
+            Math.abs(custom.difficulty - 0.5) < 1e-9, 'веса=' + JSON.stringify(w)
+        );
+      });
+
+      check('PuzzleSelector: выбирает задачу подходящей сложности', function () {
+        var cands = ['600', '900', '1400'].map(function (r, i) {
+          return Puzzles.normalizePuzzle({ id: 'd' + i, fen: real[2].fen, moves: real[2].moves, rating: Number(r), themes: 'mateIn1 middlegame' });
+        });
+        var ctx = { targetRating: 900, spread: 250, themeWeights: {}, recentThemes: [], seen: {}, solved: {} };
+        var pick = selector.pickPuzzle(cands, ctx, null, function () { return 0; });
+        return expect(pick.puzzle.id === 'd1' && pick.parts.difficulty === 1, 'выбрано ' + pick.puzzle.id + ' (' + pick.puzzle.rating + '), difficulty=' + pick.parts.difficulty);
+      });
+
+      check('PuzzleSelector: развивает слабую тему и избегает недавних повторов', function () {
+        var forkPuzzle = Puzzles.normalizePuzzle({ id: 'weak', fen: real[2].fen, moves: real[2].moves, rating: 900, themes: 'fork middlegame' });
+        var pinPuzzle = Puzzles.normalizePuzzle({ id: 'strong', fen: real[2].fen, moves: real[2].moves, rating: 900, themes: 'pin middlegame' });
+        var ctx = {
+          targetRating: 900, spread: 250,
+          themeWeights: { fork: 0.5, pin: 0.36 },
+          recentThemes: [], seen: {}, solved: {}
+        };
+        var a = selector.pickPuzzle([forkPuzzle, pinPuzzle], ctx, null, function () { return 0; });
+        var b = selector.pickPuzzle([forkPuzzle, pinPuzzle], Object.assign({}, ctx, { recentThemes: ['fork', 'fork'] }), null, function () { return 0; });
+        var weakScore = selector.scorePuzzle(forkPuzzle, ctx).parts.weakness;
+        var strongScore = selector.scorePuzzle(pinPuzzle, ctx).parts.weakness;
+        var varietyBefore = selector.scorePuzzle(forkPuzzle, ctx).parts.variety;
+        var varietyAfter = selector.scorePuzzle(forkPuzzle, Object.assign({}, ctx, { recentThemes: ['fork'] })).parts.variety;
+        var varietyAfterMany = selector.scorePuzzle(forkPuzzle, Object.assign({}, ctx, { recentThemes: ['fork', 'fork', 'fork', 'fork', 'fork', 'fork', 'fork', 'fork'] })).parts.variety;
+        return expect(
+          a.puzzle.id === 'weak' && weakScore > strongScore && varietyAfter < varietyBefore && varietyAfterMany === 0 &&
+            b.puzzle.id === 'strong',
+          'выбор=' + a.puzzle.id + ' / после повтора=' + b.puzzle.id + ', слабость=' + weakScore.toFixed(2) + '>' + strongScore.toFixed(2) + ', разнообразие=' + varietyBefore + '→' + varietyAfter.toFixed(2) + '→' + varietyAfterMany
+        );
+      });
+
+      check('PuzzleSelector: новая задача важнее виденной, решённые исключаются с запасным вариантом', function () {
+        var fresh = Puzzles.normalizePuzzle({ id: 'fresh', fen: real[2].fen, moves: real[2].moves, rating: 900, themes: 'mateIn1' });
+        var seen = Puzzles.normalizePuzzle({ id: 'seen', fen: real[2].fen, moves: real[2].moves, rating: 900, themes: 'mateIn1' });
+        var solved = Puzzles.normalizePuzzle({ id: 'solved', fen: real[2].fen, moves: real[2].moves, rating: 900, themes: 'mateIn1' });
+        var ctx = { targetRating: 900, spread: 250, themeWeights: {}, recentThemes: [], seen: { seen: 1 }, solved: { solved: 1 } };
+        var pick = selector.pickPuzzle([seen, fresh, solved], ctx, null, function () { return 0; });
+        var onlySolved = selector.pickPuzzle([solved], ctx, null, function () { return 0; });
+        var novFresh = selector.scorePuzzle(fresh, ctx).parts.novelty;
+        var novSeen = selector.scorePuzzle(seen, ctx).parts.novelty;
+        return expect(
+          pick.puzzle.id === 'fresh' && novFresh === 1 && novSeen === 0 && onlySolved && onlySolved.puzzle.id === 'solved',
+          'выбор=' + pick.puzzle.id + ', novelty=' + novFresh + '/' + novSeen + ', только решённая=' + (onlySolved && onlySolved.puzzle.id)
+        );
+      });
+
+      check('PuzzleRepository: фильтры по рейтингу, темам и исключениям работают', function () {
+        var repo = Puzzles.createMemoryRepository(real);
+        return Promise.all([
+          repo.query({ ratingMin: 0, ratingMax: 3000, limit: 10 }),
+          repo.query({ ratingMin: 900, ratingMax: 1000, limit: 10 }),
+          repo.query({ ratingMin: 0, ratingMax: 3000, themesAny: ['mateIn1'], limit: 10 }),
+          repo.query({ ratingMin: 0, ratingMax: 3000, themesAll: ['mateIn1', 'middlegame'], limit: 10 }),
+          repo.query({ ratingMin: 0, ratingMax: 3000, excludeIds: ['0000H'], limit: 10 })
+        ]).then(function (res) {
+          var all = res[0], hard = res[1], mate = res[2], allThemes = res[3], excluded = res[4];
+          return expect(
+            all.length === 3 && hard.length === 1 && hard[0].id === '0000H' &&
+              mate.length === 1 && mate[0].id === '0000H' && allThemes.length === 1 &&
+              excluded.length === 2 && !excluded.some(function (p) { return p.id === '0000H'; }),
+            'all=' + all.length + ', hard=' + hard.length + ', mate=' + mate.length + ', allThemes=' + allThemes.length + ', excluded=' + excluded.length
+          );
+        });
+      });
+
+      check('Темы: русские названия, категории тренировки и объяснения', function () {
+        return expect(
+          themes.labelOf('fork') === 'Вилка' && themes.labelOf('rookEndgame') === 'Ладейный эндшпиль' &&
+            themes.labelOf('backRankMate') === 'Мат по последней горизонтали' &&
+            themes.matchesCategory('fork', 'tactics') && themes.matchesCategory('mateIn2', 'mate') &&
+            themes.matchesCategory('rookEndgame', 'endgame') && themes.matchesCategory('sacrifice', 'combination') &&
+            !themes.matchesCategory('mateIn1', 'endgame') &&
+            themes.categoryThemes('mate').indexOf('mateIn2') !== -1 &&
+            themes.describe(['fork', 'middlegame']).labels.join(',').indexOf('Вилка') !== -1 &&
+            themes.describe(['fork']).text.indexOf('нападает') !== -1,
+          'метки/категории/описание: ' + JSON.stringify(themes.describe(['fork', 'middlegame']))
+        );
+      });
+
+      check('Lichess: настоящие паки задач доступны и валидны (если открыто через сервер)', function () {
+        if (location.protocol === 'file:') return true;
+        return fetch('../data/puzzles/manifest.json').then(function (res) {
+          if (!res.ok) throw new Error('manifest HTTP ' + res.status);
+          return res.json();
+        }).then(function (manifest) {
+          if (!manifest || !(manifest.count > 1000) || !manifest.shards || manifest.shards.length < 4 || manifest.license !== 'CC0') {
+            return 'некорректный manifest: ' + JSON.stringify(manifest && { count: manifest.count, shards: manifest.shards && manifest.shards.length, license: manifest.license });
+          }
+          return fetch('../data/puzzles/' + manifest.shards[0].file).then(function (r2) {
+            if (!r2.ok) throw new Error('shard HTTP ' + r2.status);
+            return r2.json();
+          }).then(function (pack) {
+            var row = pack && pack.rows && pack.rows[0];
+            var puzzle = row ? Puzzles.expandCompact(row) : null;
+            var session = puzzle ? GameSession.createSession(puzzle) : null;
+            return expect(
+              manifest.source === 'lichess_db_puzzle' && puzzle && Puzzles.validatePuzzle(puzzle) && session && session.steps.length >= 2,
+              'задач=' + manifest.count + ', шардов=' + manifest.shards.length + ', первая задача=' + (puzzle && puzzle.id) + ', ходов=' + (puzzle && puzzle.moves && puzzle.moves.length)
+            );
+          });
+        });
+      });
+
+      function finish() {
+        tests.sort(function (a, b) { return a.order - b.order; });
+        var ok = tests.filter(function (t) { return t.ok; }).length;
+        var summary = document.getElementById('summary');
+        summary.classList.add(ok === tests.length ? 'is-ok' : 'is-bad');
+        summary.innerHTML = '<strong>' + ok + ' / ' + tests.length + '</strong><span>' + (ok === tests.length ? 'все проверки пройдены' : 'есть падения') + '</span>';
+        var tbody = document.getElementById('results');
+        tbody.innerHTML = '';
+        tests.forEach(function (t) {
+          var tr = document.createElement('tr');
+          var tdName = document.createElement('td');
+          tdName.textContent = t.name;
+          if (t.info) {
+            var info = document.createElement('span');
+            info.className = 'info';
+            info.textContent = t.info;
+            tdName.appendChild(info);
+          }
+          var tdStatus = document.createElement('td');
+          var tag = document.createElement('span');
+          tag.className = 'tag ' + (t.ok ? 'ok' : 'bad');
+          tag.textContent = t.ok ? 'PASS' : 'FAIL';
+          tdStatus.appendChild(tag);
+          tr.appendChild(tdName);
+          tr.appendChild(tdStatus);
+          tbody.appendChild(tr);
+        });
+      }
+
+      Promise.all(pending).then(finish, finish);
+    })();
+  </script>
+</body>
+</html>

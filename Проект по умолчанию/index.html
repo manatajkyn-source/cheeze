@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cheeze. — шахматы</title>
+  <meta name="description" content="cheeze. — минималистичные шахматы: адаптивные задачи, рейтинг и колесо прогресса." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Иконки -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V10a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" />
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24">
+      <path d="M15 18l-6-6 6-6" />
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M18 6L6 18M6 6l12 12" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M20 6.5L9.5 17 4 11.5" />
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24">
+      <path d="M8 5.5l11 6.5-11 6.5v-13z" />
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.2" />
+      <circle cx="12" cy="12" r="4.2" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+    </symbol>
+    <symbol id="i-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9" />
+      <circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none" />
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1" />
+      <path d="M20.5 4v5h-5" />
+    </symbol>
+    <symbol id="i-wheel" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M12 8.9c.2-2.1 1.4-3.6 3.6-4.3" />
+      <path d="M15.1 12c2.1.2 3.6 1.4 4.3 3.6" />
+      <path d="M12 15.1c-.2 2.1-1.4 3.6-3.6 4.3" />
+      <path d="M8.9 12c-2.1-.2-3.6-1.4-4.3-3.6" />
+      <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+    </symbol>
+  </svg>
+
+  <div class="page">
+    <main class="shell">
+      <div class="card" id="card">
+
+        <!-- ===== Главное меню ===== -->
+        <section class="screen screen--home is-active" data-screen="menu" aria-label="Главное меню">
+          <div class="home-top">
+            <span class="logo">cheeze.</span>
+          </div>
+
+          <div class="home-main">
+            <div class="home-wheel-wrap">
+              <div class="home-wheel-glow" id="home-wheel-glow" aria-hidden="true"></div>
+              <div class="home-wheel" id="home-wheel"></div>
+            </div>
+
+            <div class="home-material">
+              <span data-home-material>Graphite</span>
+              <em data-home-range>0 — 249</em>
+            </div>
+            <div class="home-rating">
+              <strong data-home-rating>0</strong>
+              <span>рейтинг</span>
+            </div>
+
+            <div class="home-progress">
+              <div class="home-progress__bar"><div data-home-bar></div></div>
+              <div class="home-progress__meta">
+                <span data-home-stages>0 / 8 этапов</span>
+                <span data-home-next>до Iron: 250</span>
+              </div>
+            </div>
+
+            <h1 class="home-title">Время играть?</h1>
+            <p class="home-subtitle" data-home-subtitle>Восемь задач откалибруют твой рейтинг.</p>
+
+            <button class="btn btn--primary btn--play" data-action="play">
+              <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg>
+              <span>Играть</span>
+            </button>
+            <button class="link-btn home-alt" data-action="training">
+              <svg class="icon" aria-hidden="true"><use href="#i-target" /></svg>
+              <span>Тренировка</span>
+            </button>
+            <p class="menu-hint" data-home-note>Задачи Lichess · прогресс сохраняется в браузере</p>
+          </div>
+
+          <footer class="menu-footer">
+            <button class="link-btn" data-open-modal="settings">
+              <svg class="icon" aria-hidden="true"><use href="#i-gear" /></svg>
+              <span>Настройки</span>
+            </button>
+            <button class="link-btn" data-open-modal="profile">
+              <svg class="icon" aria-hidden="true"><use href="#i-user" /></svg>
+              <span>Профиль</span>
+            </button>
+          </footer>
+        </section>
+
+        <!-- ===== Игра ===== -->
+        <section class="screen screen--play" data-screen="play" aria-label="Игра">
+          <header class="topbar">
+            <button class="icon-btn" data-nav="menu" aria-label="В главное меню">
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-left" /></svg>
+            </button>
+            <div class="topbar-title" data-play-title>Игра</div>
+            <div class="topbar-meta">
+              <span class="play-mini" title="Твой прогресс">
+                <span class="play-mini__wheel" id="play-mini-wheel" aria-hidden="true"></span>
+                <span class="play-mini__rating" data-play-rating>0</span>
+                <span class="play-mini__mat" data-play-material>Graphite</span>
+              </span>
+            </div>
+          </header>
+
+          <div class="play-body">
+            <aside class="play-side" aria-label="Прогресс">
+              <div class="play-side__wheel-wrap">
+                <div class="play-side__glow" id="play-wheel-glow" aria-hidden="true"></div>
+                <div class="play-side__wheel" id="play-wheel"></div>
+              </div>
+              <div class="play-side__material">
+                <span data-play-material>Graphite</span>
+                <em data-play-range>0 — 249</em>
+              </div>
+              <div class="play-side__rating">
+                <strong data-play-rating>0</strong>
+                <span class="play-side__delta" data-play-delta></span>
+              </div>
+              <div class="play-side__bar"><div data-play-bar></div></div>
+              <div class="play-side__meta">
+                <span data-play-stages>0 / 8 этапов</span>
+                <span data-play-next-material>до Iron: 250</span>
+              </div>
+              <div class="play-side__streak" data-play-streak hidden></div>
+            </aside>
+
+            <div class="play-main">
+              <div class="play-head">
+                <div class="eyebrow" data-play-step>Задача</div>
+                <div class="play-turn" data-play-turn>Ваш ход</div>
+              </div>
+
+              <div class="board-frame play-board-frame">
+                <div class="board board--game" id="play-board" role="grid" aria-label="Шахматная доска"></div>
+                <div class="board-overlay play-overlay" id="play-overlay" hidden>
+                  <div class="result-card" id="play-overlay-card"></div>
+                </div>
+              </div>
+
+              <div class="play-feedback" id="play-feedback" hidden aria-live="polite">
+                <div class="play-feedback__icon" data-feedback-icon></div>
+                <div class="play-feedback__text">
+                  <strong data-feedback-title></strong>
+                  <span data-feedback-text></span>
+                </div>
+                <button class="btn btn--primary btn--sm" data-play-next hidden>Дальше</button>
+              </div>
+
+              <div class="play-bottom">
+                <button class="link-btn play-explain" id="play-explain" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#i-help" /></svg>
+                  <span>Объяснить ошибку</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Тренировка ===== -->
+        <section class="screen screen--training" data-screen="training" aria-label="Тренировка">
+          <header class="topbar">
+            <button class="icon-btn" data-nav="menu" aria-label="В главное меню">
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-left" /></svg>
+            </button>
+            <div class="topbar-title">Тренировка</div>
+          </header>
+
+          <div class="training-body">
+            <div class="training-card">
+              <div class="eyebrow">Свободная практика</div>
+              <h2 class="training-title">Собери свою серию</h2>
+              <p class="training-sub">Выбери тему, сложность и количество задач. Рейтинг в тренировке не меняется, а статистика тем помогает подбирать задачи в игре.</p>
+
+              <div class="training-group">
+                <div class="training-label">Тема</div>
+                <div class="training-options" id="training-cats" role="group" aria-label="Тема тренировки"></div>
+              </div>
+
+              <div class="training-group">
+                <div class="training-label">Сложность</div>
+                <div class="training-options" id="training-diffs" role="group" aria-label="Сложность задач"></div>
+              </div>
+
+              <div class="training-group">
+                <div class="training-label">Количество задач</div>
+                <div class="training-options" id="training-counts" role="group" aria-label="Количество задач"></div>
+              </div>
+
+              <button class="btn btn--primary btn--play training-start" data-training-start>
+                <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg>
+                <span>Начать тренировку</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== Модальное окно ===== -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-title"></h3>
+        <button class="icon-btn" data-close-modal aria-label="Закрыть">
+          <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="sr-only" id="reward-live" role="status" aria-live="polite"></div>
+
+  <script src="js/core/rules.js"></script>
+  <script src="js/core/themes.js"></script>
+  <script src="js/core/rating-system.js"></script>
+  <script src="js/core/game-session.js"></script>
+  <script src="js/core/puzzle-repository.js"></script>
+  <script src="js/core/progress.js"></script>
+  <script src="js/core/achievements.js"></script>
+  <script src="js/core/adaptive-engine.js"></script>
+  <script src="js/core/puzzle-selector.js"></script>
+  <script src="js/core/index.js"></script>
+  <script src="js/ui/board-view.js"></script>
+  <script src="js/ui/progress-wheel.js"></script>
+  <script src="js/ui/sound.js"></script>
+  <script src="js/ui/rewards.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

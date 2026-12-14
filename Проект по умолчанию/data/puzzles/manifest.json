@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "source": "lichess_db_puzzle",
+  "license": "CC0",
+  "sourceUrl": "https://database.lichess.org/lichess_db_puzzle.csv.zst",
+  "generated": "2026-12-14",
+  "quality": {
+    "minPopularity": 70,
+    "minPlays": 150,
+    "maxRd": 110
+  },
+  "count": 45000,
+  "shards": [
+    {
+      "file": "pack-0400.json",
+      "min": 300,
+      "max": 749,
+      "count": 5000,
+      "title": "300–749"
+    },
+    {
+      "file": "pack-0750.json",
+      "min": 750,
+      "max": 999,
+      "count": 6000,
+      "title": "750–999"
+    },
+    {
+      "file": "pack-1000.json",
+      "min": 1000,
+      "max": 1249,
+      "count": 7000,
+      "title": "1000–1249"
+    },
+    {
+      "file": "pack-1250.json",
+      "min": 1250,
+      "max": 1499,
+      "count": 7000,
+      "title": "1250–1499"
+    },
+    {
+      "file": "pack-1500.json",
+      "min": 1500,
+      "max": 1749,
+      "count": 7000,
+      "title": "1500–1749"
+    },
+    {
+      "file": "pack-1750.json",
+      "min": 1750,
+      "max": 1999,
+      "count": 6000,
+      "title": "1750–1999"
+    },
+    {
+      "file": "pack-2000.json",
+      "min": 2000,
+      "max": 2249,
+      "count": 4500,
+      "title": "2000–2249"
+    },
+    {
+      "file": "pack-2250.json",
+      "min": 2250,
+      "max": 3000,
+      "count": 2500,
+      "title": "2250–3000"
+    }
+  ]
+}

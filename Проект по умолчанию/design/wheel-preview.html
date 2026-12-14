@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cheeze. — концепт колеса прогресса</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #060708;
+      --panel: #0d0f12;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f2f1ee;
+      --muted: #8b9099;
+      --faint: #5c626b;
+      --accent: #d8b878;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1100px 640px at 18% -12%, #12161b 0%, rgba(18, 22, 27, 0) 60%),
+        radial-gradient(900px 700px at 100% 100%, #0c0e12 0%, rgba(12, 14, 18, 0) 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button { font: inherit; color: inherit; cursor: pointer; }
+
+    .wrap {
+      width: min(1220px, 100%);
+      margin: 0 auto;
+      padding: 26px clamp(18px, 3vw, 36px) 84px;
+    }
+
+    .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.05em; }
+
+    .head__tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    /* ---------- Сцена ---------- */
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: clamp(24px, 4vw, 64px);
+      align-items: center;
+      padding: clamp(18px, 3vw, 40px) 0 clamp(26px, 3.4vw, 48px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero__wheel {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: min(60vw, 520px);
+      isolation: isolate;
+    }
+
+    .hero__glow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(78%, 430px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(150, 160, 175, 0.16) 0%, transparent 62%);
+      filter: blur(14px);
+      transition: background 0.9s ease;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .wheel-host {
+      width: min(100%, 420px);
+      padding: 14px;
+    }
+
+    .wheel-host svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+    .ripple {
+      position: absolute;
+      width: min(64%, 356px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid var(--ripple, rgba(255, 255, 255, 0.4));
+      box-shadow: 0 0 42px -12px var(--ripple, rgba(255, 255, 255, 0.4));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ripple.is-ringing { animation: cw-ripple 1.15s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+
+    @keyframes cw-ripple {
+      0% { opacity: 0; transform: scale(0.72); }
+      22% { opacity: 0.75; }
+      100% { opacity: 0; transform: scale(1.24); }
+    }
+
+    .levelup {
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      transform: translate(-50%, 10px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--pill-line, rgba(255, 255, 255, 0.2));
+      background: rgba(12, 14, 17, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--pill-text, #f2f1ee);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 0.8, 0.3, 1);
+    }
+
+    .levelup.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- Панель ---------- */
+
+    .panel { max-width: 470px; }
+
+    .panel__eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .panel__eyebrow::before,
+    .panel__eyebrow::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--line);
+    }
+
+    .mat-name {
+      margin-top: 10px;
+      text-align: center;
+      font-size: clamp(38px, 5vw, 54px);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      color: var(--name-color, #f2f1ee);
+      transition: color 0.8s ease;
+    }
+
+    .mat-range {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rating-row {
+      margin-top: clamp(22px, 3vw, 34px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .rating-big {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rating-big strong {
+      font-size: clamp(46px, 6vw, 64px);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 0.9;
+    }
+
+    .rating-big span {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .rating-delta {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--delta, #9fb59a);
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      padding-bottom: 6px;
+    }
+
+    .rating-delta.is-visible { opacity: 1; transform: none; }
+
+    .bar {
+      margin-top: 14px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .bar__fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #6a7079, #cfd5dc);
+      transition: width 0.7s cubic-bezier(0.22, 0.8, 0.3, 1), background 0.7s ease;
+    }
+
+    .meta-row {
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.035);
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); }
+    .btn:active { transform: translateY(1px); }
+    .btn--accent { border-color: var(--gold-line, rgba(216, 184, 120, 0.42)); color: #ead7ad; }
+    .btn--accent:hover { background: rgba(216, 184, 120, 0.1); border-color: rgba(216, 184, 120, 0.65); }
+    .btn--ghost { color: var(--muted); }
+
+    .slider-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-row label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--faint);
+      flex: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 22px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -6.5px;
+      border-radius: 50%;
+      background: #ececec;
+      border: 2px solid #0b0c0e;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ececec;
+      border: 2px solid #0b0c0e;
+    }
+
+    .chips {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .chip:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.22); }
+
+    .panel__note {
+      margin: 20px 0 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--faint);
+    }
+
+    /* ---------- Галерея материалов ---------- */
+
+    .gallery { padding-top: clamp(26px, 3.4vw, 44px); }
+
+    .gallery__head { text-align: center; }
+
+    .gallery__title {
+      margin: 8px 0 0;
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+    }
+
+    .gallery__sub {
+      margin: 8px auto 0;
+      max-width: 52ch;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .gallery__grid {
+      margin-top: clamp(14px, 2.4vw, 26px);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 18px;
+    }
+
+    .g-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 10px 20px;
+      border-radius: 22px;
+      transition: background 0.25s ease;
+    }
+
+    .g-item:hover { background: rgba(255, 255, 255, 0.025); }
+
+    .g-item__wheel {
+      width: min(100%, 190px);
+      padding: 12px;
+    }
+
+    .g-item__wheel svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+    .g-name {
+      margin-top: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #e9e7e2;
+    }
+
+    .g-range {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #7e838b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .g-range::before,
+    .g-range::after {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .g-item--diamond .g-range { color: #d9e8ee; }
+    .g-item--gold .g-range::before,
+    .g-item--gold .g-range::after { background: rgba(216, 184, 120, 0.45); }
+
+    /* ---------- Геометрия колеса ---------- */
+
+    .cw-layer {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.55));
+    }
+
+    .cw-layer.is-current { opacity: 1; }
+
+    .cw-outer {
+      transform-box: view-box;
+      transform-origin: 120px 120px;
+      will-change: transform;
+    }
+
+    .cw-bead { transition: filter 0.5s ease; }
+
+    .cw-bead.is-on { filter: drop-shadow(0 0 5px var(--cw-glow, transparent)); }
+
+    .cw-bead__on {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.55);
+      transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.3, 1.45, 0.5, 1);
+    }
+
+    .cw-bead.is-on .cw-bead__on { opacity: 1; transform: scale(1); }
+
+    .cw-bead.is-pop .cw-bead__on { animation: cw-bead-pop 0.66s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+
+    @keyframes cw-bead-pop {
+      0% { opacity: 0.45; transform: scale(0.58); }
+      45% { opacity: 1; transform: scale(1.22); }
+      72% { transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .cw-sparkle { animation: cw-twinkle 4.2s ease-in-out infinite; }
+    .cw-sparkle.s2 { animation-delay: -1.4s; animation-duration: 3.6s; }
+    .cw-sparkle.s3 { animation-delay: -2.6s; animation-duration: 4.8s; }
+
+    @keyframes cw-twinkle {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 0.25; }
+    }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; gap: 8px; }
+      .hero__wheel { min-height: 0; padding: 16px 0 34px; }
+      .wheel-host { width: min(100%, 360px); }
+      .panel { margin: 0 auto; width: 100%; }
+    }
+
+    @media (max-width: 640px) {
+      .gallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 420px) {
+      .gallery__grid { grid-template-columns: 1fr 1fr; gap: 0 6px; }
+      .g-item { padding: 10px 4px 14px; }
+      .g-item__wheel { width: min(100%, 150px); padding: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <span class="brand">cheeze.</span>
+      <span class="head__tag">Концепт колеса прогресса · этап 1 · аудит</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero__wheel">
+          <div class="hero__glow" id="heroGlow"></div>
+          <div class="ripple" id="ripple"></div>
+          <div class="wheel-host" id="liveWheel"></div>
+          <div class="levelup" id="levelup" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="panel" id="panel">
+          <div class="panel__eyebrow">Уровень материала</div>
+          <div class="mat-name" id="matName">Graphite</div>
+          <div class="mat-range" id="matRange">0 — 249</div>
+
+          <div class="rating-row">
+            <div class="rating-big"><strong id="ratingVal">0</strong><span>рейтинг</span></div>
+            <div class="rating-delta" id="ratingDelta"></div>
+          </div>
+
+          <div class="bar"><div class="bar__fill" id="barFill"></div></div>
+          <div class="meta-row">
+            <span id="stepsLabel">0 / 8 этапов · 0%</span>
+            <span id="nextLabel">до Iron: 250</span>
+          </div>
+
+          <div class="controls">
+            <button class="btn" type="button" data-add="10">+10</button>
+            <button class="btn" type="button" data-add="25">+25</button>
+            <button class="btn" type="button" data-add="50">+50</button>
+            <button class="btn btn--ghost" type="button" data-add="-25">−25</button>
+            <button class="btn btn--accent" type="button" id="nextMatBtn">Следующий материал</button>
+          </div>
+
+          <div class="slider-row">
+            <label for="slider">Рейтинг</label>
+            <input id="slider" type="range" min="0" max="3000" step="1" value="0" aria-label="Рейтинг" />
+          </div>
+
+          <div class="chips" id="chips"></div>
+
+          <p class="panel__note">
+            Колесо вращается на 1,44° за каждый пункт рейтинга: 250 рейтинга — полный оборот и смена материала.
+            Восемь внешних элементов загораются по мере прохождения восьми этапов текущего диапазона.
+            Нажмите «Следующий материал» или выберите чип, чтобы увидеть завершение цикла и переход фактуры.
+          </p>
+        </div>
+      </section>
+
+      <section class="gallery">
+        <div class="gallery__head">
+          <div class="panel__eyebrow">Материальная эволюция</div>
+          <h2 class="gallery__title">Одна геометрия — девять материалов</h2>
+          <p class="gallery__sub">
+            Graphite, Iron, Steel, Aluminum, Titanium, Silver, Gold, Platinum и Diamond.
+            Меняются только фактура, оттенок и отражение света; после 2000 рейтинга Diamond остаётся финальной стадией.
+          </p>
+        </div>
+        <div class="gallery__grid" id="gallery"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================================================================
+         Материалы: девять стадий по 250 рейтинга, Diamond — с 2000.
+         ================================================================== */
+
+      var LEVEL = 250;
+      var RATING_MAX = 3000;
+
+      var MATERIALS = [
+        {
+          id: 'graphite', name: 'Graphite', range: '0 — 249',
+          c0: '#7d828a', c1: '#5c6067', c2: '#40444a', c3: '#2a2d32', c4: '#17191c',
+          hiCol: '#ffffff', hiOp: 0.26, gloss: 0.2,
+          glowCol: '#9aa6b5', glowOp: 0.0, matte: true
+        },
+        {
+          id: 'iron', name: 'Iron', range: '250 — 499',
+          c0: '#aab2bc', c1: '#7c838d', c2: '#585f69', c3: '#363b43', c4: '#1b1f24',
+          hiCol: '#e2edfa', hiOp: 0.4, gloss: 0.34,
+          glowCol: '#a9c2dc', glowOp: 0.16
+        },
+        {
+          id: 'steel', name: 'Steel', range: '500 — 749',
+          c0: '#f2f5f8', c1: '#c8ced6', c2: '#979fa9', c3: '#626a74', c4: '#393f47',
+          hiCol: '#ffffff', hiOp: 0.68, gloss: 0.5,
+          glowCol: '#c8d9ea', glowOp: 0.2
+        },
+        {
+          id: 'aluminum', name: 'Aluminum', range: '750 — 999',
+          c0: '#ffffff', c1: '#e4e6e9', c2: '#c7cace', c3: '#9ea3a9', c4: '#72767d',
+          hiCol: '#ffffff', hiOp: 0.85, gloss: 0.3,
+          glowCol: '#e6ecf2', glowOp: 0.2, matte: true
+        },
+        {
+          id: 'titanium', name: 'Titanium', range: '1000 — 1249',
+          c0: '#e6dfd4', c1: '#beb5a9', c2: '#948c81', c3: '#665f57', c4: '#3f3a34',
+          hiCol: '#fff4e0', hiOp: 0.6, gloss: 0.44,
+          glowCol: '#dccab0', glowOp: 0.2
+        },
+        {
+          id: 'silver', name: 'Silver', range: '1250 — 1499',
+          c0: '#ffffff', c1: '#f0f3f7', c2: '#cfd5dd', c3: '#9ca5b1', c4: '#6a7280',
+          hiCol: '#ffffff', hiOp: 0.95, gloss: 0.58,
+          glowCol: '#dfeaf8', glowOp: 0.26
+        },
+        {
+          id: 'gold', name: 'Gold', range: '1500 — 1749',
+          c0: '#fff1cf', c1: '#ebd196', c2: '#cda762', c3: '#9c7841', c4: '#634d29',
+          hiCol: '#fff6de', hiOp: 0.82, gloss: 0.52,
+          glowCol: '#e6c27a', glowOp: 0.3
+        },
+        {
+          id: 'platinum', name: 'Platinum', range: '1750 — 1999',
+          c0: '#ffffff', c1: '#f2f5f7', c2: '#d9dfe3', c3: '#aeb6bd', c4: '#7e868d',
+          hiCol: '#ffffff', hiOp: 0.97, gloss: 0.68,
+          glowCol: '#e8f3ff', glowOp: 0.3
+        },
+        {
+          id: 'diamond', name: 'Diamond', range: '2000+',
+          c0: '#ffffff', c1: '#f1faff', c2: '#d2e7f0', c3: '#9bbfce', c4: '#5d8293',
+          hiCol: '#ffffff', hiOp: 1, gloss: 0.72,
+          glowCol: '#c2e8f6', glowOp: 0.46, facet: true
+        }
+      ];
+
+      function materialIndex(rating) {
+        var idx = Math.floor(Math.max(0, rating) / LEVEL);
+        return Math.min(idx, MATERIALS.length - 1);
+      }
+
+      function materialFor(rating) {
+        return MATERIALS[materialIndex(rating)];
+      }
+
+      function progressInLevel(rating) {
+        return (Math.max(0, rating) % LEVEL) / LEVEL;
+      }
+
+      /** Сколько из восьми этапов текущего диапазона пройдено (1..8) или 0 в начале. */
+      function activeCount(rating) {
+        var p = progressInLevel(rating);
+        if (p <= 0) return 0;
+        return Math.min(8, Math.ceil(p * 8 - 1e-9));
+      }
+
+      /* ---------------- Цветовые утилиты ---------------- */
+
+      function hexToRgb(hex) {
+        var h = hex.replace('#', '');
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        var n = parseInt(h, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function rgba(hex, a) {
+        var c = hexToRgb(hex);
+        return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+      }
+
+      function mix(a, b, t) {
+        var A = hexToRgb(a), B = hexToRgb(b);
+        return '#' + [0, 1, 2].map(function (i) {
+          return Math.round(A[i] + (B[i] - A[i]) * t).toString(16).padStart(2, '0');
+        }).join('');
+      }
+
+      /* ==================================================================
+         SVG-геометрия колеса (viewBox 0 0 240 240, центр 120,120)
+         - внешний обод r=72
+         - 8 коротких стержней и 8 круглых элементов r=100
+         - 8 изогнутых сужающихся спиц + центральная втулка (ротор)
+         ================================================================== */
+
+      var VB = 240;
+      var CX = 120;
+      var CY = 120;
+
+      var BLADE = 'M 120 104 C 122.6 92 124.6 73 122.9 55 C 122.7 53.2 121.2 52.2 120 52.2 C 118.8 52.2 117.3 53.2 117.1 55 C 115.4 73 117.4 92 120 104 Z';
+      var GLINT = 'M 119.2 95 C 118.2 81 119.6 68 121.3 58';
+      var STAR = 'M 0 -6 L 1 -1 L 6 0 L 1 1 L 0 6 L -1 1 L -6 0 L -1 -1 Z';
+
+      function polar(radius, deg) {
+        var a = (deg - 90) * Math.PI / 180;
+        return [CX + radius * Math.cos(a), CY + radius * Math.sin(a)];
+      }
+
+      function stopStr(s) {
+        return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '" stop-opacity="' + (s[2] === undefined ? 1 : s[2]) + '"/>';
+      }
+
+      function buildDefs(m, id) {
+        function L(name, attrs, stops) {
+          return '<linearGradient id="' + id(name) + '" ' + attrs + '>' + stops.map(stopStr).join('') + '</linearGradient>';
+        }
+        function R(name, attrs, stops) {
+          return '<radialGradient id="' + id(name) + '" ' + attrs + '>' + stops.map(stopStr).join('') + '</radialGradient>';
+        }
+        return [
+          L('rim', 'x1="0" y1="0" x2="1" y2="1"', [[0, m.c0], [0.22, m.c1], [0.48, m.c2], [0.74, m.c3], [1, m.c4]]),
+          L('rimHi', 'x1="0" y1="0" x2="0.9" y2="1"', [[0, m.hiCol, m.hiOp], [0.38, m.hiCol, 0], [1, m.hiCol, 0]]),
+          L('rimInner', 'x1="0" y1="0" x2="1" y2="1"', [[0, '#000000', 0.55], [0.42, '#000000', 0], [1, '#000000', 0]]),
+          L('spoke', 'x1="0" y1="0" x2="1" y2="0"', [[0, m.c2], [0.2, m.c0], [0.48, m.c1], [0.8, m.c3], [1, m.c4]]),
+          L('glint', 'x1="0" y1="1" x2="0" y2="0"', [[0, m.hiCol, 0], [0.45, m.hiCol, m.hiOp * 0.9], [1, m.hiCol, 0]]),
+          L('stem', 'x1="0" y1="0" x2="1" y2="0"', [[0, m.c1], [0.45, m.c2], [1, m.c4]]),
+          L('hub', 'x1="0" y1="0" x2="1" y2="1"', [[0, m.c0], [0.3, m.c1], [0.58, m.c2], [0.82, m.c3], [1, m.c4]]),
+          R('hubCap', 'cx="0.36" cy="0.32" r="0.82"', [[0, m.c0], [0.32, m.c1], [0.68, m.c2], [1, m.c3]]),
+          L('hubRing', 'x1="0" y1="0" x2="1" y2="1"', [[0, m.c0], [0.5, m.c2], [1, m.c4]]),
+          R('beadOn', 'cx="0.34" cy="0.3" r="0.84"', [[0, m.c0], [0.3, m.c1], [0.66, m.c2], [1, m.c3]]),
+          R('beadOff', 'cx="0.38" cy="0.32" r="0.86"', [[0, mix(m.c2, m.c4, 0.35)], [0.55, m.c4], [1, '#07080a']]),
+          L('beadRing', 'x1="0" y1="0" x2="1" y2="1"', [[0, m.c0], [0.45, m.c2], [1, m.c4]]),
+          R('gloss', 'cx="0.3" cy="0.24" r="0.56"', [[0, '#ffffff', 0.6], [0.45, '#ffffff', 0.1], [1, '#ffffff', 0]])
+        ].join('');
+      }
+
+      /** Веер из восьми треугольных граней — только для Diamond. */
+      function facetFan(cx, cy, radius, startDeg) {
+        var out = '';
+        for (var k = 0; k < 8; k++) {
+          var a0 = (startDeg + k * 45 - 90) * Math.PI / 180;
+          var a1 = (startDeg + (k + 1) * 45 - 90) * Math.PI / 180;
+          var x0 = (cx + radius * Math.cos(a0)).toFixed(2);
+          var y0 = (cy + radius * Math.sin(a0)).toFixed(2);
+          var x1 = (cx + radius * Math.cos(a1)).toFixed(2);
+          var y1 = (cy + radius * Math.sin(a1)).toFixed(2);
+          var light = k % 2 === 0;
+          var op = light ? (k % 4 === 0 ? 0.34 : 0.2) : 0.17;
+          out += '<path d="M ' + cx + ' ' + cy + ' L ' + x0 + ' ' + y0 + ' L ' + x1 + ' ' + y1 + ' Z" ' +
+            'fill="' + (light ? '#ffffff' : '#0b2029') + '" fill-opacity="' + op + '" ' +
+            'stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.35"/>';
+        }
+        return out;
+      }
+
+      function layerBody(m, id) {
+        var k;
+        var out = '';
+
+        /* Внешняя сторона колеса (обод, стержни и восемь элементов) — вращается */
+        out += '<g class="cw-outer">';
+
+        /* Обод */
+        out += '<circle cx="120" cy="120" r="72" fill="none" stroke="url(#' + id('rim') + ')" stroke-width="9.6"/>';
+        out += '<circle cx="120" cy="120" r="74.8" fill="none" stroke="url(#' + id('rimHi') + ')" stroke-width="1.7"/>';
+        out += '<circle cx="120" cy="120" r="69.3" fill="none" stroke="url(#' + id('rimInner') + ')" stroke-width="1.6"/>';
+        out += '<circle cx="120" cy="120" r="66.9" fill="none" stroke="#000000" stroke-opacity="0.42" stroke-width="0.9"/>';
+        out += '<circle cx="120" cy="120" r="76.8" fill="none" stroke="#000000" stroke-opacity="0.55" stroke-width="0.9"/>';
+        if (m.facet) {
+          out += '<circle cx="120" cy="120" r="72" fill="none" stroke="#ffffff" stroke-opacity="0.34" stroke-width="2.2" ' +
+            'stroke-linecap="round" stroke-dasharray="10 14 3 11 16 9" transform="rotate(-18 120 120)"/>';
+          out += '<circle cx="120" cy="120" r="71.8" fill="none" stroke="#17303b" stroke-opacity="0.36" stroke-width="1.4" ' +
+            'stroke-linecap="round" stroke-dasharray="5 19 8 13" transform="rotate(12 120 120)"/>';
+        }
+
+        /* Стержни внешних элементов */
+        for (k = 0; k < 8; k++) {
+          out += '<g transform="rotate(' + (k * 45) + ' 120 120)">' +
+            '<rect x="118.1" y="33.6" width="3.8" height="9.4" rx="1.9" fill="url(#' + id('stem') + ')"/>' +
+            '<rect x="117.7" y="34.6" width="1.05" height="7.4" rx="0.5" fill="' + m.hiCol + '" opacity="' + (m.hiOp * 0.75).toFixed(2) + '"/>' +
+          '</g>';
+        }
+
+        /* Восемь внешних круглых элементов */
+        for (k = 0; k < 8; k++) {
+          var pos = polar(100, k * 45);
+          out += '<g class="cw-bead" data-i="' + k + '" transform="translate(' + pos[0].toFixed(2) + ' ' + pos[1].toFixed(2) + ')">' +
+            '<circle class="cw-bead__off" r="12.4" fill="url(#' + id('beadOff') + ')"/>' +
+            '<circle r="12.4" fill="none" stroke="url(#' + id('beadRing') + ')" stroke-width="1" opacity="' + (m.matte ? 0.4 : 0.6) + '"/>' +
+            '<g class="cw-bead__on">' +
+              '<circle r="12.4" fill="url(#' + id('beadOn') + ')"/>' +
+              (m.facet ? facetFan(0, 0, 12.45, 0) : '') +
+              '<circle r="12.2" fill="url(#' + id('gloss') + ')" opacity="' + m.gloss + '"/>' +
+              '<circle r="12.4" fill="none" stroke="url(#' + id('beadRing') + ')" stroke-width="1.2"/>' +
+              '<path d="M -7.9 -4.3 A 9 9 0 0 1 -1.7 -8.9" fill="none" stroke="' + m.hiCol + '" stroke-opacity="' + (m.hiOp * 0.95).toFixed(2) + '" stroke-width="1.5" stroke-linecap="round"/>' +
+            '</g>' +
+          '</g>';
+        }
+
+        out += '</g>';
+
+        /* Внутренняя сторона (спицы и втулка) остаётся на месте */
+        out += '<g class="cw-inner">';
+        for (k = 0; k < 8; k++) {
+          out += '<g transform="rotate(' + (k * 45) + ' 120 120)">' +
+            '<path d="' + BLADE + '" fill="url(#' + id('spoke') + ')"/>' +
+            '<path d="' + GLINT + '" fill="none" stroke="url(#' + id('glint') + ')" stroke-width="1.1" stroke-linecap="round"/>' +
+          '</g>';
+        }
+        out += '<circle cx="120" cy="120" r="19" fill="url(#' + id('hub') + ')"/>' +
+          '<circle cx="120" cy="120" r="19" fill="none" stroke="#000000" stroke-opacity="0.5" stroke-width="0.9"/>' +
+          '<circle cx="120" cy="120" r="17.7" fill="none" stroke="' + m.hiCol + '" stroke-opacity="' + (m.hiOp * 0.45).toFixed(2) + '" stroke-width="1.1"/>' +
+          '<circle cx="120" cy="120" r="14" fill="url(#' + id('hubCap') + ')"/>' +
+          (m.facet ? facetFan(120, 120, 13.9, 22.5) : '') +
+          '<circle cx="120" cy="120" r="14" fill="none" stroke="url(#' + id('hubRing') + ')" stroke-width="1.3"/>' +
+          '<path d="M 108.3 115.7 A 12.5 12.5 0 0 1 120 107.5" fill="none" stroke="' + m.hiCol + '" stroke-opacity="' + (m.hiOp * 0.8).toFixed(2) + '" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<circle cx="120" cy="120" r="2.7" fill="url(#' + id('hubRing') + ')"/>' +
+          '<circle cx="119.2" cy="119.2" r="0.9" fill="' + m.hiCol + '" opacity="' + m.hiOp.toFixed(2) + '"/>' +
+        '</g>';
+
+        /* Деликатные блики Diamond */
+        if (m.facet) {
+          out += '<g fill="#ffffff" opacity="0.9">' +
+            '<g transform="translate(42 58) scale(0.95)"><path class="cw-sparkle" d="' + STAR + '"/></g>' +
+            '<g transform="translate(198 46) scale(0.68)"><path class="cw-sparkle s2" d="' + STAR + '"/></g>' +
+            '<g transform="translate(204 170) scale(0.52)"><path class="cw-sparkle s3" d="' + STAR + '"/></g>' +
+          '</g>';
+        }
+
+        return out;
+      }
+
+      var wheelSeq = 0;
+
+      /**
+       * Создаёт SVG-колесо.
+       * opts.only — отрисовать только один материал (для галереи);
+       * opts.label — доступное описание.
+       */
+      function createWheel(host, opts) {
+        opts = opts || {};
+        var uid = 'cw' + (++wheelSeq);
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + VB + ' ' + VB);
+        svg.setAttribute('class', 'cw');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', opts.label || 'Колесо прогресса Cheeze');
+
+        var defs = '';
+        var body = '';
+        MATERIALS.forEach(function (m) {
+          if (opts.only && opts.only !== m.id) return;
+          var id = function (name) { return uid + '-' + m.id + '-' + name; };
+          defs += buildDefs(m, id);
+          body += '<g class="cw-layer' + (opts.only ? ' is-current' : '') + '" data-material="' + m.id + '" ' +
+            'style="--cw-glow:' + rgba(m.glowCol, m.glowOp) + '">' + layerBody(m, id) + '</g>';
+        });
+
+        svg.innerHTML = '<defs>' + defs + '</defs>' + body;
+        host.appendChild(svg);
+        return { svg: svg, uid: uid };
+      }
+
+      /* ==================================================================
+         Интерактивное колесо
+         ================================================================== */
+
+      var liveHost = document.getElementById('liveWheel');
+      var live = createWheel(liveHost, { label: 'Колесо прогресса: рейтинг и материал' });
+      var layers = Array.prototype.slice.call(live.svg.querySelectorAll('.cw-layer'));
+
+      var els = {
+        panel: document.getElementById('panel'),
+        glow: document.getElementById('heroGlow'),
+        ripple: document.getElementById('ripple'),
+        levelup: document.getElementById('levelup'),
+        matName: document.getElementById('matName'),
+        matRange: document.getElementById('matRange'),
+        ratingVal: document.getElementById('ratingVal'),
+        ratingDelta: document.getElementById('ratingDelta'),
+        barFill: document.getElementById('barFill'),
+        stepsLabel: document.getElementById('stepsLabel'),
+        nextLabel: document.getElementById('nextLabel'),
+        slider: document.getElementById('slider'),
+        chips: document.getElementById('chips'),
+        nextMatBtn: document.getElementById('nextMatBtn')
+      };
+
+      var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var ratingState = 0;
+      var animToken = 0;
+      var timers = [];
+
+      function later(fn, ms, token) {
+        var id = setTimeout(function () {
+          if (token === animToken) fn();
+        }, ms);
+        timers.push(id);
+        return id;
+      }
+
+      function clearTimers() {
+        timers.forEach(clearTimeout);
+        timers = [];
+      }
+
+      function setRotor(angle, duration, easing) {
+        layers.forEach(function (layer) {
+          var outer = layer.querySelector('.cw-outer');
+          outer.style.transition = duration > 0 ? 'transform ' + duration + 'ms ' + (easing || 'cubic-bezier(0.22, 0.85, 0.25, 1)') : 'none';
+          outer.style.transform = 'rotate(' + angle + 'deg)';
+        });
+      }
+
+      function showMaterial(matId) {
+        layers.forEach(function (layer) {
+          layer.classList.toggle('is-current', layer.dataset.material === matId);
+        });
+      }
+
+      function applyBeads(count, pop, exceptLayerMat) {
+        layers.forEach(function (layer) {
+          if (exceptLayerMat && layer.dataset.material === exceptLayerMat) return;
+          var beads = layer.querySelectorAll('.cw-bead');
+          Array.prototype.forEach.call(beads, function (bead, i) {
+            var wasOn = bead.classList.contains('is-on');
+            var on = i < count;
+            bead.classList.toggle('is-on', on);
+            if (on && pop && !wasOn) {
+              bead.classList.remove('is-pop');
+              void bead.getBoundingClientRect();
+              bead.classList.add('is-pop');
+              setTimeout(function () { bead.classList.remove('is-pop'); }, 720);
+            } else if (!on) {
+              bead.classList.remove('is-pop');
+            }
+          });
+        });
+      }
+
+      function ringEffect() {
+        els.ripple.classList.remove('is-ringing');
+        void els.ripple.offsetWidth;
+        els.ripple.classList.add('is-ringing');
+      }
+
+      var levelupTimer = null;
+
+      function pillEffect(text, mat) {
+        els.levelup.textContent = text;
+        els.levelup.style.setProperty('--pill-line', rgba(mat.hiCol, 0.42));
+        els.levelup.style.setProperty('--pill-text', mix(mat.c1, mat.c0, 0.5));
+        els.levelup.classList.add('is-visible');
+        clearTimeout(levelupTimer);
+        levelupTimer = setTimeout(function () { els.levelup.classList.remove('is-visible'); }, 1900);
+      }
+
+      var deltaTimer = null;
+
+      function showDelta(from, to) {
+        var d = to - from;
+        if (!d) return;
+        els.ratingDelta.textContent = (d > 0 ? '+' : '−') + Math.abs(d);
+        els.ratingDelta.style.setProperty('--delta', d > 0 ? '#a9c19b' : '#c99b8b');
+        els.ratingDelta.classList.add('is-visible');
+        clearTimeout(deltaTimer);
+        deltaTimer = setTimeout(function () { els.ratingDelta.classList.remove('is-visible'); }, 1500);
+      }
+
+      /** Отрисовка панели по рейтингу; mid — промежуточное состояние завершения цикла. */
+      function paint(rating, mid, oldMaterial) {
+        var m = mid ? oldMaterial : materialFor(rating);
+        var p = progressInLevel(rating);
+        var pct = mid ? 100 : Math.round(p * 100);
+        var steps = mid ? 8 : activeCount(rating);
+
+        els.matName.textContent = m.name;
+        els.matRange.textContent = m.range;
+        els.matName.style.setProperty('--name-color', mix(m.c0, m.c1, 0.25));
+        els.ratingVal.textContent = rating;
+        els.ratingVal.style.color = mix(m.c0, '#ffffff', 0.35);
+
+        var fillPct = mid ? 100 : p * 100;
+        els.barFill.style.width = fillPct.toFixed(2) + '%';
+        els.barFill.style.background = 'linear-gradient(90deg, ' + m.c2 + ', ' + m.c0 + ')';
+
+        els.stepsLabel.textContent = steps + ' / 8 этапов · ' + pct + '%';
+
+        if (mid) {
+          els.nextLabel.textContent = 'Цикл завершён · новый материал';
+        } else if (m.id === 'diamond') {
+          els.nextLabel.textContent = 'Diamond — финальный материал';
+        } else {
+          var next = MATERIALS[materialIndex(rating) + 1];
+          var remain = LEVEL - (rating % LEVEL);
+          els.nextLabel.textContent = 'до ' + next.name + ': ' + remain;
+        }
+
+        els.glow.style.background = 'radial-gradient(circle at 50% 50%, ' + rgba(m.glowCol, Math.max(0.14, m.glowOp)) + ' 0%, transparent 62%)';
+        els.ripple.style.setProperty('--ripple', rgba(m.hiCol, 0.5));
+        els.panel.style.setProperty('--gold-line', rgba(m.c1, 0.5));
+
+        els.slider.value = String(rating);
+        els.chips.querySelectorAll('.chip').forEach(function (chip) {
+          chip.classList.toggle('is-current', !mid && chip.dataset.mat === m.id);
+        });
+      }
+
+      /**
+       * Устанавливает рейтинг.
+       * opts.animate === false — мгновенно (ползунок);
+       * opts.silent — не показывать дельту.
+       */
+      function setRating(next, opts) {
+        opts = opts || {};
+        next = Math.max(0, Math.min(RATING_MAX, Math.round(Number(next) || 0)));
+        var animate = opts.animate !== false && !reduced;
+        var prev = ratingState;
+
+        if (next === prev && !opts.force) {
+          els.slider.value = String(ratingState);
+          return;
+        }
+
+        var token = ++animToken;
+        clearTimers();
+
+        var prevMat = materialFor(prev);
+        var nextMat = materialFor(next);
+        var prevLevel = Math.floor(prev / LEVEL);
+        var nextLevel = Math.floor(next / LEVEL);
+
+        ratingState = next;
+        if (!opts.silent) showDelta(prev, next);
+
+        /* Мгновенный режим: перетаскивание ползунка */
+        if (!animate) {
+          showMaterial(nextMat.id);
+          setRotor(next * 1.44, 0);
+          applyBeads(activeCount(next), false);
+          paint(next, false, null);
+          return;
+        }
+
+        /* Переход на следующий материал */
+        if (nextLevel > prevLevel) {
+          var boundary = nextLevel * 360;
+          var totalDelta = boundary - prev * 1.44;
+          var spinMs = nextLevel - prevLevel === 1
+            ? Math.max(520, Math.min(1050, 300 + totalDelta * 1.15))
+            : 980;
+
+          setRotor(boundary, spinMs, 'cubic-bezier(0.35, 0.15, 0.2, 1)');
+          applyBeads(8, true);
+          paint(next, true, prevMat);
+
+          later(function () {
+            /* Колесо завершило оборот: меняем фактуру и запускаем новый цикл */
+            setRotor(boundary, 0);
+            showMaterial(nextMat.id);
+            void live.svg.getBoundingClientRect();
+
+            ringEffect();
+            var label = nextMat.id === 'diamond' && prevMat.id !== 'diamond'
+              ? 'Diamond открыт · 2000+'
+              : 'Новый материал · ' + nextMat.name;
+            pillEffect(label, nextMat);
+
+            applyBeads(0, false);
+            paint(next, false, null);
+
+            var target = next * 1.44;
+            var settleMs = Math.max(520, Math.min(1100, 460 + (target - boundary) * 1.5));
+            setRotor(target, settleMs, 'cubic-bezier(0.2, 0.85, 0.25, 1)');
+
+            later(function () {
+              applyBeads(activeCount(next), true);
+            }, 70, token);
+
+            if (nextMat.id === 'diamond' && prevMat.id !== 'diamond') {
+              later(function () { ringEffect(); }, 420, token);
+            }
+          }, spinMs + 30, token);
+          return;
+        }
+
+        /* Понижение рейтинга (например, кнопка «−25» или переход на прошлый материал) */
+        if (nextLevel < prevLevel) {
+          showMaterial(nextMat.id);
+          setRotor(next * 1.44, 700, 'cubic-bezier(0.2, 0.85, 0.25, 1)');
+          applyBeads(activeCount(next), false);
+          paint(next, false, null);
+          return;
+        }
+
+        /* Обычное изменение внутри уровня */
+        var angleDelta = Math.abs(next - prev) * 1.44;
+        var dur = Math.max(420, Math.min(1000, 380 + angleDelta * 2.6));
+        setRotor(next * 1.44, dur, 'cubic-bezier(0.2, 0.85, 0.25, 1)');
+        applyBeads(activeCount(next), true);
+        paint(next, false, null);
+      }
+
+      /* ---------------- Элементы управления ---------------- */
+
+      els.chips.innerHTML = MATERIALS.map(function (m, i) {
+        return '<button class="chip" type="button" data-mat="' + m.id + '" data-rating="' + (i * LEVEL) + '">' +
+          m.name + '</button>';
+      }).join('');
+
+      els.chips.addEventListener('click', function (event) {
+        var chip = event.target.closest('.chip');
+        if (!chip) return;
+        setRating(Number(chip.dataset.rating));
+      });
+
+      els.panel.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-add]');
+        if (!btn) return;
+        setRating(ratingState + Number(btn.dataset.add));
+      });
+
+      els.nextMatBtn.addEventListener('click', function () {
+        var nextStart = (Math.floor(ratingState / LEVEL) + 1) * LEVEL;
+        if (nextStart >= RATING_MAX) { setRating(RATING_MAX); return; }
+        setRating(nextStart + 12);
+      });
+
+      els.slider.addEventListener('input', function () {
+        setRating(Number(els.slider.value), { animate: false, silent: true });
+      });
+
+      /* Начальное состояние: немного рейтинга, чтобы колесо было «живым» */
+      setRating(0, { animate: false, silent: true, force: true });
+      setRating(118, { animate: false, silent: true });
+
+      /* ==================================================================
+         Галерея девяти материалов
+         ================================================================== */
+
+      var gallery = document.getElementById('gallery');
+      MATERIALS.forEach(function (m) {
+        var item = document.createElement('div');
+        item.className = 'g-item g-item--' + m.id;
+        var host = document.createElement('div');
+        host.className = 'g-item__wheel';
+        item.appendChild(host);
+
+        var name = document.createElement('div');
+        name.className = 'g-name';
+        name.textContent = m.name;
+        item.appendChild(name);
+
+        var range = document.createElement('div');
+        range.className = 'g-range';
+        range.textContent = m.range;
+        item.appendChild(range);
+
+        gallery.appendChild(item);
+
+        createWheel(host, { only: m.id, label: m.name + ' ' + m.range });
+        Array.prototype.forEach.call(host.querySelectorAll('.cw-bead'), function (b) {
+          b.classList.add('is-on');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "cheeze",
+  "version": "1.0.0",
+  "private": true,
+  "description": "cheeze. — мобильное приложение для обучения шахматам без сборщика",
+  "scripts": {
+    "build": "node tools/check-build.js",
+    "test": "node tools/check-build.js",
+    "serve": "powershell -ExecutionPolicy Bypass -File ./serve.ps1 -Port 8123",
+    "deploy:build": "powershell -ExecutionPolicy Bypass -File ./tools/build-deploy.ps1",
+    "deploy": "powershell -ExecutionPolicy Bypass -File ./tools/build-deploy.ps1 && cd .deploy && npx wrangler deploy"
+  }
+}

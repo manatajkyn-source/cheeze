@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>cheeze. — мобильный предпросмотр</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      gap: 20px;
+      padding: 28px;
+      background: #d9d6cc;
+      font-family: Inter, -apple-system, "Segoe UI", sans-serif;
+      color: #16150f;
+    }
+    .label { text-align: center; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6f6b60; }
+    .phone {
+      width: 390px;
+      height: 844px;
+      border: 10px solid #16150f;
+      border-radius: 46px;
+      overflow: hidden;
+      box-shadow: 0 40px 90px -40px rgba(22, 21, 15, .7);
+      background: #fff;
+    }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <div class="label">cheeze. · 390 × 844</div>
+  <div class="phone">
+    <iframe src="../index.html"></iframe>
+  </div>
+</body>
+</html>
